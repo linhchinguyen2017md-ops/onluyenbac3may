@@ -1,0 +1,11 @@
+# Bản vẽ P&ID và thư viện pdf.js được lấy từ trang luyen-thi-trac-nghiem.netlify.app
+# qua proxy (cùng tên miền, nên trình xem PDF tải được mà không vướng CORS).
+[[redirects]]
+  from = "/pid/*"
+  to = "https://luyen-thi-trac-nghiem.netlify.app/pid/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/lib/*"
+  to = "https://luyen-thi-trac-nghiem.netlify.app/lib/:splat"
+  status = 200
