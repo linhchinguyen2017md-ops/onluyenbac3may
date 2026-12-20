@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ Thống Ôn Thi Tổng Hợp Bậc 3 - Nhiệt Điện Mông Dương 1</title>
+    <title>Tu Tiên Tầng 3 - Nhiệt Điện Mông Dương 1</title>
     <style>
         /* Phông nền lưới kỹ thuật (Blueprint/Grid) */
         body {
@@ -20,7 +20,230 @@
             display: flex;
             justify-content: center;
         }
-        
+
+        body.gate-locked {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* =========================================================
+           MÀN HÌNH KHÓA TẠM THỜI: CẬP NHẬT TÀI NGUYÊN ĐỘ KIẾP
+           ========================================================= */
+        #cultivation-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at 50% 35%, #162944 0%, #091322 65%, #040811 100%);
+            overflow-y: auto;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        #cultivation-gate.unlocked {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .gate-card {
+            position: relative;
+            width: 100%;
+            max-width: 470px;
+            background: linear-gradient(180deg, rgba(16, 30, 52, 0.96) 0%, rgba(10, 20, 36, 0.98) 100%);
+            border: 2px solid #d4af37;
+            border-radius: 14px;
+            padding: 28px 24px 26px;
+            text-align: center;
+            color: #f4ebd0;
+            box-shadow: 0 0 35px rgba(212, 175, 55, 0.28), inset 0 0 24px rgba(56, 189, 248, 0.12);
+        }
+
+        .gate-card::before,
+        .gate-card::after {
+            content: "❖";
+            position: absolute;
+            color: #f6d365;
+            font-size: 18px;
+            opacity: 0.8;
+        }
+        .gate-card::before { top: 10px; left: 14px; }
+        .gate-card::after { top: 10px; right: 14px; }
+
+        .gate-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(246, 211, 101, 0.55);
+            background: rgba(212, 175, 55, 0.14);
+            color: #f9e29c;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .gate-title {
+            margin: 0;
+            font-size: 23px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #fff1b8, #f6c945, #fff1b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 14px rgba(246, 201, 69, 0.25);
+        }
+
+        .gate-subtitle {
+            margin: 6px 0 12px;
+            font-size: 14px;
+            color: #b7d3eb;
+        }
+
+        /* Khung SVG phàm nhân cổ trang tu luyện */
+        .cultivator-stage {
+            position: relative;
+            width: 240px;
+            height: 205px;
+            margin: 6px auto 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cultivator-svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+        }
+
+        .qi-ring-outer {
+            transform-origin: 130px 105px;
+            animation: spinSlow 18s linear infinite;
+        }
+
+        .qi-ring-inner {
+            transform-origin: 130px 105px;
+            animation: spinReverse 12s linear infinite;
+        }
+
+        .cultivator-body {
+            animation: breatheFloat 3.4s ease-in-out infinite;
+        }
+
+        .qi-orb {
+            transform-origin: 130px 136px;
+            animation: pulseOrb 2.2s ease-in-out infinite;
+        }
+
+        .qi-spark {
+            animation: riseQi 3s ease-in-out infinite;
+        }
+        .qi-spark.s2 { animation-delay: 0.9s; }
+        .qi-spark.s3 { animation-delay: 1.8s; }
+        .qi-spark.s4 { animation-delay: 2.3s; }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spinReverse {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        @keyframes breatheFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes pulseOrb {
+            0%, 100% { transform: scale(0.92); opacity: 0.85; }
+            50% { transform: scale(1.15); opacity: 1; }
+        }
+        @keyframes riseQi {
+            0% { transform: translateY(14px); opacity: 0; }
+            35% { opacity: 0.95; }
+            100% { transform: translateY(-28px); opacity: 0; }
+        }
+
+        .gate-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        #gate-pass {
+            flex: 1;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1.5px solid rgba(212, 175, 55, 0.65);
+            background: rgba(6, 14, 26, 0.85);
+            color: #fff6d6;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        #gate-pass::placeholder {
+            letter-spacing: 0.5px;
+            font-weight: 400;
+            color: #7c97b3;
+        }
+
+        #gate-pass:focus {
+            border-color: #ffd54f;
+            box-shadow: 0 0 0 3px rgba(255, 213, 79, 0.22);
+        }
+
+        #gate-submit {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #d4af37 0%, #f59e0b 100%);
+            color: #1a1204;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 14px;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+            transition: transform 0.2s, filter 0.2s;
+            white-space: nowrap;
+        }
+
+        #gate-submit:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        #gate-error {
+            min-height: 22px;
+            margin: 10px 0 0;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #ff8a80;
+        }
+
+        .gate-shake {
+            animation: gateShake 0.35s ease;
+        }
+
+        @keyframes gateShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            50% { transform: translateX(8px); }
+            75% { transform: translateX(-6px); }
+        }
+
+        /* =========================================================
+           GIAO DIỆN CHÍNH: TU TIÊN TẦNG 3
+           ========================================================= */
         #main-wrapper {
             max-width: 1100px; 
             width: 100%;
@@ -335,15 +558,142 @@
             #read-rate, #voice-select { padding: 9px 6px; font-size: 12.5px; }
             #read-status { display: none; }
             #doc-iframe { padding-top: 60px; }
-            #doc-toolbar { height: 60px; gap: 6px;}
+            #doc-toolbar { height: 60px; gap: 6px; }
+            .gate-title { font-size: 19px; }
+            .gate-form { flex-direction: column; }
         }
     </style>
 </head>
-<body>
+<body class="gate-locked">
+
+<!-- MÀN HÌNH KHÓA TẠM THỜI: CẬP NHẬT TÀI NGUYÊN ĐỘ KIẾP -->
+<div id="cultivation-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title-text">
+    <div class="gate-card" id="gate-card">
+        <div class="gate-badge">⚡ Tu Tiên Tầng 3 ⚡</div>
+        <h2 class="gate-title" id="gate-title-text">Cập Nhật Tài Nguyên Độ Kiếp</h2>
+        <p class="gate-subtitle">Động phủ đang bế quan tích tụ linh khí. Nhập khẩu quyết để tiến nhập!</p>
+
+        <!-- Hình phàm nhân mặc cổ trang ngồi xếp bằng tu luyện -->
+        <div class="cultivator-stage" aria-label="Phàm nhân mặc cổ trang ngồi xếp bằng đang tu luyện">
+            <svg class="cultivator-svg" viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="auraGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.48"/>
+                        <stop offset="55%" stop-color="#d4af37" stop-opacity="0.18"/>
+                        <stop offset="100%" stop-color="#091322" stop-opacity="0"/>
+                    </radialGradient>
+                    <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ffffff"/>
+                        <stop offset="45%" stop-color="#7dd3fc"/>
+                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                    </radialGradient>
+                    <linearGradient id="robeMain" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#e8f1f8"/>
+                        <stop offset="65%" stop-color="#b8d4e8"/>
+                        <stop offset="100%" stop-color="#7da7c7"/>
+                    </linearGradient>
+                    <linearGradient id="robeTrim" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#1e4d7b"/>
+                        <stop offset="100%" stop-color="#0f2c4c"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Hào quang nền -->
+                <circle cx="130" cy="108" r="95" fill="url(#auraGlow)"/>
+
+                <!-- Vòng trận pháp linh khí xoay -->
+                <g class="qi-ring-outer" fill="none" stroke="#d4af37" stroke-opacity="0.6">
+                    <circle cx="130" cy="105" r="78" stroke-width="1.4" stroke-dasharray="10 6 3 6"/>
+                    <circle cx="130" cy="105" r="68" stroke-width="0.9" stroke-opacity="0.45"/>
+                </g>
+                <g class="qi-ring-inner" fill="none" stroke="#7dd3fc" stroke-opacity="0.55">
+                    <circle cx="130" cy="105" r="56" stroke-width="1.3" stroke-dasharray="6 8"/>
+                </g>
+
+                <!-- Hạt linh khí bay lên -->
+                <g fill="#fde68a">
+                    <circle class="qi-spark" cx="68" cy="145" r="2.6"/>
+                    <circle class="qi-spark s2" cx="192" cy="138" r="2.2" fill="#7dd3fc"/>
+                    <circle class="qi-spark s3" cx="84" cy="105" r="1.9" fill="#7dd3fc"/>
+                    <circle class="qi-spark s4" cx="178" cy="96" r="2.5"/>
+                </g>
+
+                <!-- Mây lành & Bồ đoàn tọa thiền -->
+                <ellipse cx="130" cy="186" rx="74" ry="13" fill="#0d223a" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
+                <ellipse cx="130" cy="178" rx="54" ry="10" fill="#8b5a2b" stroke="#d4af37" stroke-width="1.4"/>
+                <path d="M52 184 Q66 173 82 180 Q95 171 112 182" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+                <path d="M148 182 Q165 171 178 180 Q194 173 208 184" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+
+                <!-- Phàm nhân mặc cổ trang ngồi xếp bằng -->
+                <g class="cultivator-body">
+                    <!-- Dải lụa cổ trang bay hai bên -->
+                    <path d="M98 112 Q68 122 60 152 Q74 148 88 134" fill="none" stroke="#7dd3fc" stroke-width="3.2" stroke-linecap="round" opacity="0.8"/>
+                    <path d="M162 112 Q192 122 200 152 Q186 148 172 134" fill="none" stroke="#7dd3fc" stroke-width="3.2" stroke-linecap="round" opacity="0.8"/>
+
+                    <!-- Tóc dài buông sau vai -->
+                    <path d="M113 66 Q104 92 108 115 L152 115 Q156 92 147 66 Z" fill="#111827"/>
+
+                    <!-- Thân áo bào cổ trang & tay áo rộng -->
+                    <path d="M107 95 Q85 110 78 148 Q77 166 95 170 L165 170 Q183 166 182 148 Q175 110 153 95 Z"
+                          fill="url(#robeMain)" stroke="#1e3a5f" stroke-width="1.6"/>
+
+                    <!-- Chân ngồi xếp bằng (kiết già) phủ vạt áo -->
+                    <path d="M84 156 Q72 174 96 177 L164 177 Q188 174 176 156 Q155 148 130 152 Q105 148 84 156 Z"
+                          fill="url(#robeMain)" stroke="#1e3a5f" stroke-width="1.6"/>
+                    <!-- Nếp gấp đầu gối xếp bằng -->
+                    <path d="M95 162 Q115 154 130 164 Q145 154 165 162" fill="none" stroke="#1e4d7b" stroke-width="1.8" stroke-linecap="round"/>
+
+                    <!-- Cổ áo giao lĩnh (chữ Y) cổ trang -->
+                    <path d="M116 94 L134 126 L126 128 L111 98 Z" fill="url(#robeTrim)"/>
+                    <path d="M144 94 L126 126 L134 128 L149 98 Z" fill="#2c6399"/>
+
+                    <!-- Đai lưng & ngọc bội -->
+                    <rect x="108" y="132" width="44" height="8" rx="3" fill="#1e3a5f" stroke="#d4af37" stroke-width="1.1"/>
+                    <circle cx="130" cy="136" r="3" fill="#ffd54f"/>
+
+                    <!-- Hai tay áo rộng chắp ấn tọa thiền -->
+                    <path d="M96 112 Q88 136 105 147 L124 146 L118 134 Q108 130 110 116" fill="#dcebf7" stroke="#1e3a5f" stroke-width="1.4"/>
+                    <path d="M164 112 Q172 136 155 147 L136 146 L142 134 Q152 130 150 116" fill="#dcebf7" stroke="#1e3a5f" stroke-width="1.4"/>
+                    <!-- Bàn tay kết ấn -->
+                    <ellipse cx="123" cy="143" rx="7" ry="4.5" fill="#f7d7b5" stroke="#c89a70" stroke-width="1"/>
+                    <ellipse cx="137" cy="143" rx="7" ry="4.5" fill="#f7d7b5" stroke="#c89a70" stroke-width="1"/>
+
+                    <!-- Luồng linh châu phát sáng trên tay -->
+                    <circle class="qi-orb" cx="130" cy="136" r="13" fill="url(#orbGlow)"/>
+
+                    <!-- Cổ & Khuôn mặt -->
+                    <rect x="125" y="85" width="10" height="12" rx="3" fill="#f0c8a0"/>
+                    <ellipse cx="130" cy="70" rx="16" ry="18" fill="#f7d7b5" stroke="#c89a70" stroke-width="1.2"/>
+
+                    <!-- Búi tóc cổ trang & trâm cài -->
+                    <path d="M113 67 Q114 50 130 50 Q146 50 147 67 Q141 59 130 59 Q119 59 113 67 Z" fill="#111827"/>
+                    <circle cx="130" cy="46" r="8.5" fill="#111827"/>
+                    <!-- Vương miện nhỏ / buộc tóc -->
+                    <rect x="123" y="48" width="14" height="4" rx="2" fill="#d4af37"/>
+                    <!-- Trâm cài ngang búi tóc -->
+                    <line x1="112" y1="45" x2="148" y2="45" stroke="#f6d365" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="111" cy="45" r="2.2" fill="#38bdf8"/>
+
+                    <!-- Mắt nhắm thiền định & miệng bình an -->
+                    <path d="M120 70 Q124 73 127 70" fill="none" stroke="#3b2f2f" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M133 70 Q136 73 140 70" fill="none" stroke="#3b2f2f" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M127 79 Q130 81 133 79" fill="none" stroke="#a66f53" stroke-width="1.3" stroke-linecap="round"/>
+                </g>
+            </svg>
+        </div>
+
+        <!-- Form nhập mật khẩu 111 -->
+        <div class="gate-form">
+            <input type="password" id="gate-pass" inputmode="numeric" autocomplete="off" placeholder="Nhập mật khẩu độ kiếp...">
+            <button id="gate-submit" type="button" onclick="checkGatePassword()">⚡ Phá Trận</button>
+        </div>
+        <p id="gate-error"></p>
+    </div>
+</div>
 
 <div id="main-wrapper">
     <div class="header">
-        <h1>Hệ Thống Ôn Thi Tổng Hợp Bậc 3</h1>
+        <h1>Tu Tiên Tầng 3</h1>
         <p>Chuyên Đề Máy Nhiệt Điện Mông Dương 1</p>
     </div>
 
@@ -515,6 +865,59 @@
 
 <!-- JAVASCRIPT ĐIỀU KHIỂN -->
 <script>
+    /* =========================================================
+       PHẦN 0: KHÓA TẠM THỜI - CẬP NHẬT TÀI NGUYÊN ĐỘ KIẾP
+       (Đổi thành false khi muốn tắt bảng khóa tạm thời)
+       ========================================================= */
+    const ENABLE_DO_KIEP_GATE = true;
+    const DO_KIEP_PASSWORD = '111';
+
+    function initDoKiepGate() {
+        const gate = document.getElementById('cultivation-gate');
+        const passInput = document.getElementById('gate-pass');
+
+        if (!ENABLE_DO_KIEP_GATE) {
+            if (gate) gate.style.display = 'none';
+            document.body.classList.remove('gate-locked');
+            return;
+        }
+
+        if (passInput) {
+            passInput.focus();
+            passInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    checkGatePassword();
+                }
+            });
+        }
+    }
+
+    function checkGatePassword() {
+        const gate = document.getElementById('cultivation-gate');
+        const card = document.getElementById('gate-card');
+        const passInput = document.getElementById('gate-pass');
+        const errEl = document.getElementById('gate-error');
+
+        if (!passInput) return;
+
+        if (passInput.value.trim() === DO_KIEP_PASSWORD) {
+            errEl.textContent = '';
+            gate.classList.add('unlocked');
+            document.body.classList.remove('gate-locked');
+            setTimeout(() => {
+                gate.style.display = 'none';
+            }, 460);
+        } else {
+            errEl.textContent = '❌ Sai khẩu quyết! Không thể phá trận vào Tu Tiên Tầng 3.';
+            card.classList.remove('gate-shake');
+            void card.offsetWidth; // reset animation
+            card.classList.add('gate-shake');
+            passInput.value = '';
+            passInput.focus();
+        }
+    }
+
     /* =========================================================
        PHẦN 1: ĐIỀU HƯỚNG THƯ MỤC / MỞ TÀI LIỆU
        ========================================================= */
@@ -1036,6 +1439,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
+        initDoKiepGate();
+
         const rateEl = document.getElementById('read-rate');
         const voiceEl = document.getElementById('voice-select');
         
