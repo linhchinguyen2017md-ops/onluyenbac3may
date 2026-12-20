@@ -36,10 +36,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
-            background: radial-gradient(circle at 50% 35%, #162944 0%, #091322 65%, #040811 100%);
+            padding: 16px;
+            background: radial-gradient(circle at 50% 25%, #18233a 0%, #090f1d 60%, #03060c 100%);
             overflow-y: auto;
-            transition: opacity 0.45s ease, visibility 0.45s ease;
+            transition: opacity 0.6s ease, visibility 0.6s ease, background 0.6s ease;
+        }
+
+        #cultivation-gate.state-success {
+            background: radial-gradient(circle at 50% 35%, #4a3510 0%, #1d1407 58%, #090603 100%);
         }
 
         #cultivation-gate.unlocked {
@@ -51,128 +55,256 @@
         .gate-card {
             position: relative;
             width: 100%;
-            max-width: 470px;
-            background: linear-gradient(180deg, rgba(16, 30, 52, 0.96) 0%, rgba(10, 20, 36, 0.98) 100%);
+            max-width: 520px;
+            background: linear-gradient(180deg, rgba(13, 21, 38, 0.96) 0%, rgba(8, 13, 25, 0.98) 100%);
             border: 2px solid #d4af37;
-            border-radius: 14px;
-            padding: 28px 24px 26px;
+            border-radius: 16px;
+            padding: 24px 22px 22px;
             text-align: center;
             color: #f4ebd0;
-            box-shadow: 0 0 35px rgba(212, 175, 55, 0.28), inset 0 0 24px rgba(56, 189, 248, 0.12);
+            box-shadow: 0 0 40px rgba(56, 189, 248, 0.2), 0 0 28px rgba(212, 175, 55, 0.25);
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
         }
 
-        .gate-card::before,
-        .gate-card::after {
-            content: "❖";
-            position: absolute;
-            color: #f6d365;
-            font-size: 18px;
-            opacity: 0.8;
+        #cultivation-gate.state-success .gate-card {
+            border-color: #fde047;
+            box-shadow: 0 0 65px rgba(250, 204, 21, 0.55), inset 0 0 35px rgba(253, 224, 71, 0.2);
         }
-        .gate-card::before { top: 10px; left: 14px; }
-        .gate-card::after { top: 10px; right: 14px; }
+
+        #cultivation-gate.state-burnt .gate-card {
+            border-color: #ef4444;
+            box-shadow: 0 0 55px rgba(239, 68, 68, 0.45), inset 0 0 30px rgba(0, 0, 0, 0.7);
+        }
 
         .gate-badge {
             display: inline-block;
             padding: 4px 14px;
             border-radius: 999px;
-            border: 1px solid rgba(246, 211, 101, 0.55);
+            border: 1px solid rgba(246, 211, 101, 0.6);
             background: rgba(212, 175, 55, 0.14);
-            color: #f9e29c;
+            color: #fde68a;
             font-size: 12px;
             font-weight: 700;
             letter-spacing: 1.5px;
             text-transform: uppercase;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
 
         .gate-title {
             margin: 0;
-            font-size: 23px;
+            font-size: 22px;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 1px;
-            background: linear-gradient(90deg, #fff1b8, #f6c945, #fff1b8);
+            background: linear-gradient(90deg, #fff3c4, #f5c542, #fff3c4);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            text-shadow: 0 2px 14px rgba(246, 201, 69, 0.25);
         }
 
         .gate-subtitle {
-            margin: 6px 0 12px;
-            font-size: 14px;
-            color: #b7d3eb;
+            margin: 5px 0 12px;
+            font-size: 13.5px;
+            color: #a9c5e0;
         }
 
-        /* Khung SVG phàm nhân cổ trang tu luyện */
+        /* Khung cảnh độ kiếp: SVG nhân vật + Canvas tia sét */
         .cultivator-stage {
             position: relative;
-            width: 240px;
-            height: 205px;
-            margin: 6px auto 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            width: 100%;
+            max-width: 410px;
+            aspect-ratio: 360 / 280;
+            margin: 4px auto 14px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: radial-gradient(circle at 50% 35%, #1a2744 0%, #0b1222 65%, #050811 100%);
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.75);
+            transition: background 0.6s ease, border-color 0.5s ease;
         }
 
-        .cultivator-svg {
+        #cultivation-gate.state-success .cultivator-stage {
+            background: radial-gradient(circle at 50% 48%, #784b0c 0%, #311d05 55%, #120b03 100%);
+            border-color: rgba(253, 224, 71, 0.7);
+        }
+
+        .cultivator-svg,
+        #lightning-canvas {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
-            overflow: visible;
+            display: block;
         }
 
-        .qi-ring-outer {
-            transform-origin: 130px 105px;
-            animation: spinSlow 18s linear infinite;
+        #lightning-canvas {
+            pointer-events: none;
+            z-index: 3;
         }
 
-        .qi-ring-inner {
-            transform-origin: 130px 105px;
-            animation: spinReverse 12s linear infinite;
+        #sky-flash {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.95), rgba(165, 243, 252, 0.65) 45%, rgba(139, 92, 246, 0.25) 100%);
+            opacity: 0;
+            transition: opacity 0.08s ease-out;
         }
 
-        .cultivator-body {
-            animation: breatheFloat 3.4s ease-in-out infinite;
+        /* Hiệu ứng nhân vật bình thường */
+        .cultivator-figure {
+            transition: filter 0.22s ease, transform 0.6s ease;
+            transform-origin: 180px 180px;
+            animation: meditateFloat 3.6s ease-in-out infinite;
+        }
+
+        .wind-hair, .wind-ribbon {
+            transform-origin: 180px 115px;
+            animation: windSway 2.4s ease-in-out infinite;
+        }
+
+        .qi-dome {
+            transition: opacity 0.4s ease;
+            animation: domePulse 2.2s ease-in-out infinite;
         }
 
         .qi-orb {
-            transform-origin: 130px 136px;
-            animation: pulseOrb 2.2s ease-in-out infinite;
+            transform-origin: 180px 190px;
+            animation: orbPulse 2s ease-in-out infinite;
         }
 
-        .qi-spark {
-            animation: riseQi 3s ease-in-out infinite;
+        .storm-clouds {
+            transition: opacity 0.7s ease, transform 0.7s ease;
         }
-        .qi-spark.s2 { animation-delay: 0.9s; }
-        .qi-spark.s3 { animation-delay: 1.8s; }
-        .qi-spark.s4 { animation-delay: 2.3s; }
 
-        @keyframes spinSlow {
+        /* ===== TRẠNG THÁI 1: HÀO QUANG THÀNH CÔNG (MỞ KHÓA) ===== */
+        .ascend-halo {
+            opacity: 0;
+            transform-origin: 180px 150px;
+            transform: scale(0.35);
+            transition: opacity 0.65s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #cultivation-gate.state-success .ascend-halo {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .halo-rays-outer {
+            transform-origin: 180px 150px;
+            animation: spinHalo 16s linear infinite;
+        }
+
+        .halo-rays-inner {
+            transform-origin: 180px 150px;
+            animation: spinHaloReverse 11s linear infinite;
+        }
+
+        .halo-mandala {
+            transform-origin: 180px 150px;
+            animation: spinHalo 22s linear infinite;
+        }
+
+        #cultivation-gate.state-success .storm-clouds {
+            opacity: 0.12;
+            transform: translateY(-18px);
+        }
+
+        #cultivation-gate.state-success .qi-dome {
+            opacity: 0;
+        }
+
+        #cultivation-gate.state-success .cultivator-figure {
+            filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.85)) brightness(1.12);
+            animation: ascendLevitate 1.6s ease-out forwards;
+        }
+
+        /* ===== TRẠNG THÁI 2: CHÁY ĐEN THUI (SAI MẬT KHẨU) ===== */
+        .burnt-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.12s ease;
+        }
+
+        #cultivation-gate.state-burnt .cultivator-figure {
+            animation: burntTremble 0.25s linear infinite;
+        }
+
+        #cultivation-gate.state-burnt .cultivator-normal-body {
+            filter: brightness(0.11) contrast(1.6) saturate(0.15);
+        }
+
+        #cultivation-gate.state-burnt .normal-eyes,
+        #cultivation-gate.state-burnt .qi-orb,
+        #cultivation-gate.state-burnt .qi-dome {
+            opacity: 0;
+        }
+
+        #cultivation-gate.state-burnt .burnt-overlay {
+            opacity: 1;
+        }
+
+        .smoke-puff {
+            animation: smokeRise 1.7s ease-out infinite;
+        }
+        .smoke-puff.p2 { animation-delay: 0.45s; }
+        .smoke-puff.p3 { animation-delay: 0.9s; }
+        .smoke-puff.p4 { animation-delay: 1.25s; }
+
+        .ember-spark {
+            animation: emberFloat 1.2s ease-out infinite;
+        }
+        .ember-spark.e2 { animation-delay: 0.35s; }
+        .ember-spark.e3 { animation-delay: 0.7s; }
+
+        @keyframes meditateFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes ascendLevitate {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-14px); }
+        }
+        @keyframes windSway {
+            0%, 100% { transform: skewX(0deg); }
+            50% { transform: skewX(3.5deg); }
+        }
+        @keyframes domePulse {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 0.82; }
+        }
+        @keyframes orbPulse {
+            0%, 100% { transform: scale(0.92); opacity: 0.85; }
+            50% { transform: scale(1.16); opacity: 1; }
+        }
+        @keyframes spinHalo {
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
         }
-        @keyframes spinReverse {
+        @keyframes spinHaloReverse {
             from { transform: rotate(360deg); }
             to { transform: rotate(0deg); }
         }
-        @keyframes breatheFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-5px); }
+        @keyframes burntTremble {
+            0%, 100% { transform: translate(0px, 0px); }
+            25% { transform: translate(-2px, 1px); }
+            50% { transform: translate(2px, -1px); }
+            75% { transform: translate(-1px, -1px); }
         }
-        @keyframes pulseOrb {
-            0%, 100% { transform: scale(0.92); opacity: 0.85; }
-            50% { transform: scale(1.15); opacity: 1; }
+        @keyframes smokeRise {
+            0% { transform: translateY(6px) scale(0.65); opacity: 0; }
+            25% { opacity: 0.85; }
+            100% { transform: translateY(-56px) scale(1.45); opacity: 0; }
         }
-        @keyframes riseQi {
-            0% { transform: translateY(14px); opacity: 0; }
-            35% { opacity: 0.95; }
-            100% { transform: translateY(-28px); opacity: 0; }
+        @keyframes emberFloat {
+            0% { transform: translateY(0px); opacity: 1; }
+            100% { transform: translateY(-34px); opacity: 0; }
         }
 
         .gate-form {
             display: flex;
             gap: 10px;
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
         #gate-pass {
@@ -180,7 +312,7 @@
             padding: 12px 14px;
             border-radius: 8px;
             border: 1.5px solid rgba(212, 175, 55, 0.65);
-            background: rgba(6, 14, 26, 0.85);
+            background: rgba(6, 12, 24, 0.88);
             color: #fff6d6;
             font-size: 16px;
             font-weight: 600;
@@ -191,7 +323,7 @@
         }
 
         #gate-pass::placeholder {
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             font-weight: 400;
             color: #7c97b3;
         }
@@ -212,17 +344,22 @@
             font-weight: 800;
             text-transform: uppercase;
             cursor: pointer;
-            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
             transition: transform 0.2s, filter 0.2s;
             white-space: nowrap;
         }
 
-        #gate-submit:hover {
+        #gate-submit:hover:not(:disabled) {
             filter: brightness(1.08);
             transform: translateY(-1px);
         }
 
-        #gate-error {
+        #gate-submit:disabled {
+            opacity: 0.65;
+            cursor: default;
+        }
+
+        #gate-status-msg {
             min-height: 22px;
             margin: 10px 0 0;
             font-size: 13.5px;
@@ -230,15 +367,21 @@
             color: #ff8a80;
         }
 
+        #gate-status-msg.success-msg {
+            color: #fde047;
+        }
+
         .gate-shake {
-            animation: gateShake 0.35s ease;
+            animation: gateShake 0.42s ease;
         }
 
         @keyframes gateShake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-8px); }
-            50% { transform: translateX(8px); }
-            75% { transform: translateX(-6px); }
+            0%, 100% { transform: translate(0, 0); }
+            15% { transform: translate(-10px, 3px); }
+            30% { transform: translate(10px, -3px); }
+            45% { transform: translate(-8px, 2px); }
+            60% { transform: translate(8px, -2px); }
+            75% { transform: translate(-4px, 1px); }
         }
 
         /* =========================================================
@@ -559,7 +702,7 @@
             #read-status { display: none; }
             #doc-iframe { padding-top: 60px; }
             #doc-toolbar { height: 60px; gap: 6px; }
-            .gate-title { font-size: 19px; }
+            .gate-title { font-size: 18.5px; }
             .gate-form { flex-direction: column; }
         }
     </style>
@@ -571,123 +714,322 @@
     <div class="gate-card" id="gate-card">
         <div class="gate-badge">⚡ Tu Tiên Tầng 3 ⚡</div>
         <h2 class="gate-title" id="gate-title-text">Cập Nhật Tài Nguyên Độ Kiếp</h2>
-        <p class="gate-subtitle">Động phủ đang bế quan tích tụ linh khí. Nhập khẩu quyết để tiến nhập!</p>
+        <p class="gate-subtitle">Thiên lôi đang giáng xuống — Nhập đúng khẩu quyết để phá trận, nhập sai ăn sét!</p>
 
-        <!-- Hình phàm nhân mặc cổ trang ngồi xếp bằng tu luyện -->
-        <div class="cultivator-stage" aria-label="Phàm nhân mặc cổ trang ngồi xếp bằng đang tu luyện">
-            <svg class="cultivator-svg" viewBox="0 0 260 220" xmlns="http://www.w3.org/2000/svg">
+        <!-- Khung hình phàm nhân cổ trang tu luyện + Thiên lôi + Hào quang + Cháy đen -->
+        <div class="cultivator-stage" aria-label="Tu sĩ cổ trang ngồi xếp bằng độ lôi kiếp">
+            <svg class="cultivator-svg" viewBox="0 0 360 280" xmlns="http://www.w3.org/2000/svg">
                 <defs>
-                    <radialGradient id="auraGlow" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.48"/>
-                        <stop offset="55%" stop-color="#d4af37" stop-opacity="0.18"/>
-                        <stop offset="100%" stop-color="#091322" stop-opacity="0"/>
+                    <!-- Hào quang vàng phi thăng -->
+                    <radialGradient id="goldenHaloGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+                        <stop offset="28%" stop-color="#fde047" stop-opacity="0.88"/>
+                        <stop offset="58%" stop-color="#f59e0b" stop-opacity="0.48"/>
+                        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
                     </radialGradient>
-                    <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
+                    <radialGradient id="headDivineGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.95"/>
+                        <stop offset="60%" stop-color="#facc15" stop-opacity="0.55"/>
+                        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+                    </radialGradient>
+                    <!-- Hộ thể linh tráo -->
+                    <radialGradient id="qiDomeGrad" cx="50%" cy="40%" r="55%">
+                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.02"/>
+                        <stop offset="72%" stop-color="#38bdf8" stop-opacity="0.1"/>
+                        <stop offset="95%" stop-color="#7dd3fc" stop-opacity="0.45"/>
+                        <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.7"/>
+                    </radialGradient>
+                    <!-- Linh châu -->
+                    <radialGradient id="qiOrbGrad" cx="50%" cy="50%" r="50%">
                         <stop offset="0%" stop-color="#ffffff"/>
                         <stop offset="45%" stop-color="#7dd3fc"/>
-                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+                        <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
                     </radialGradient>
-                    <linearGradient id="robeMain" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stop-color="#e8f1f8"/>
-                        <stop offset="65%" stop-color="#b8d4e8"/>
-                        <stop offset="100%" stop-color="#7da7c7"/>
+                    <!-- Đổ bóng khuôn mặt & da chân thực -->
+                    <linearGradient id="skinTone" x1="20%" y1="0%" x2="80%" y2="100%">
+                        <stop offset="0%" stop-color="#fbe0c6"/>
+                        <stop offset="55%" stop-color="#ecc09a"/>
+                        <stop offset="100%" stop-color="#cf9b74"/>
                     </linearGradient>
-                    <linearGradient id="robeTrim" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#1e4d7b"/>
-                        <stop offset="100%" stop-color="#0f2c4c"/>
+                    <linearGradient id="neckShadow" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#c48d68"/>
+                        <stop offset="55%" stop-color="#e6b690"/>
+                        <stop offset="100%" stop-color="#f3cba9"/>
+                    </linearGradient>
+                    <!-- Áo bào cổ trang nhiều lớp -->
+                    <linearGradient id="robeOuter" x1="15%" y1="0%" x2="85%" y2="100%">
+                        <stop offset="0%" stop-color="#f8fafc"/>
+                        <stop offset="40%" stop-color="#dbeafe"/>
+                        <stop offset="78%" stop-color="#93b4d4"/>
+                        <stop offset="100%" stop-color="#527194"/>
+                    </linearGradient>
+                    <linearGradient id="robeShade" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#c7dcef"/>
+                        <stop offset="100%" stop-color="#5a7b9e"/>
+                    </linearGradient>
+                    <linearGradient id="robeAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#1e40af"/>
+                        <stop offset="55%" stop-color="#172554"/>
+                        <stop offset="100%" stop-color="#0f172a"/>
+                    </linearGradient>
+                    <linearGradient id="silkRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35"/>
+                        <stop offset="50%" stop-color="#e0f2fe" stop-opacity="0.9"/>
+                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.35"/>
+                    </linearGradient>
+                    <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#1e293b"/>
+                        <stop offset="45%" stop-color="#0b101b"/>
+                        <stop offset="100%" stop-color="#020408"/>
+                    </linearGradient>
+                    <linearGradient id="cliffGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#334155"/>
+                        <stop offset="45%" stop-color="#1e293b"/>
+                        <stop offset="100%" stop-color="#090d16"/>
+                    </linearGradient>
+                    <linearGradient id="cloudDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#070b14"/>
+                        <stop offset="60%" stop-color="#17223b"/>
+                        <stop offset="100%" stop-color="#2b3d63"/>
                     </linearGradient>
                 </defs>
 
-                <!-- Hào quang nền -->
-                <circle cx="130" cy="108" r="95" fill="url(#auraGlow)"/>
+                <!-- 1. NÚI XA MỜ TRONG ĐÊM KIẾP -->
+                <path d="M0 245 L55 182 L105 220 L160 175 L220 218 L288 170 L360 232 L360 280 L0 280 Z"
+                      fill="#0d1629" opacity="0.85"/>
 
-                <!-- Vòng trận pháp linh khí xoay -->
-                <g class="qi-ring-outer" fill="none" stroke="#d4af37" stroke-opacity="0.6">
-                    <circle cx="130" cy="105" r="78" stroke-width="1.4" stroke-dasharray="10 6 3 6"/>
-                    <circle cx="130" cy="105" r="68" stroke-width="0.9" stroke-opacity="0.45"/>
-                </g>
-                <g class="qi-ring-inner" fill="none" stroke="#7dd3fc" stroke-opacity="0.55">
-                    <circle cx="130" cy="105" r="56" stroke-width="1.3" stroke-dasharray="6 8"/>
-                </g>
-
-                <!-- Hạt linh khí bay lên -->
-                <g fill="#fde68a">
-                    <circle class="qi-spark" cx="68" cy="145" r="2.6"/>
-                    <circle class="qi-spark s2" cx="192" cy="138" r="2.2" fill="#7dd3fc"/>
-                    <circle class="qi-spark s3" cx="84" cy="105" r="1.9" fill="#7dd3fc"/>
-                    <circle class="qi-spark s4" cx="178" cy="96" r="2.5"/>
+                <!-- 2. MÂY KIẾP ĐEN TRÊN TRỜI -->
+                <g class="storm-clouds">
+                    <path d="M-15 48 Q20 18 65 32 Q105 4 155 24 Q195 2 245 26 Q295 8 345 30 Q370 22 375 46 L375 -5 L-15 -5 Z"
+                          fill="url(#cloudDark)"/>
+                    <path d="M-10 38 Q35 58 88 42 Q135 64 185 45 Q235 66 285 44 Q330 60 370 38 L370 0 L-10 0 Z"
+                          fill="#0f172a" opacity="0.82"/>
+                    <!-- Ánh điện tím xanh dưới gầm mây -->
+                    <ellipse cx="110" cy="40" rx="60" ry="12" fill="#6366f1" opacity="0.22"/>
+                    <ellipse cx="248" cy="38" rx="64" ry="12" fill="#38bdf8" opacity="0.24"/>
                 </g>
 
-                <!-- Mây lành & Bồ đoàn tọa thiền -->
-                <ellipse cx="130" cy="186" rx="74" ry="13" fill="#0d223a" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"/>
-                <ellipse cx="130" cy="178" rx="54" ry="10" fill="#8b5a2b" stroke="#d4af37" stroke-width="1.4"/>
-                <path d="M52 184 Q66 173 82 180 Q95 171 112 182" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
-                <path d="M148 182 Q165 171 178 180 Q194 173 208 184" fill="none" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+                <!-- 3. HÀO QUANG VÀNG SAU LƯNG NHÂN VẬT (HIỆN KHI MỞ KHÓA THÀNH CÔNG) -->
+                <g class="ascend-halo">
+                    <circle cx="180" cy="150" r="122" fill="url(#goldenHaloGlow)"/>
+                    <!-- Vòng tia nắng lớn xoay chậm -->
+                    <g class="halo-rays-outer" fill="#fde047" fill-opacity="0.45">
+                        <polygon points="180,22 186,138 174,138"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(22.5 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(45 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(67.5 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(90 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(112.5 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(135 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(157.5 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(180 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(202.5 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(225 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(247.5 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(270 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(292.5 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(315 180 150)"/>
+                        <polygon points="180,22 186,138 174,138" transform="rotate(337.5 180 150)"/>
+                    </g>
+                    <!-- Vòng tia nắng trong xoay ngược -->
+                    <g class="halo-rays-inner" fill="#fffbeb" fill-opacity="0.55">
+                        <polygon points="180,52 184,142 176,142"/>
+                        <polygon points="180,52 184,142 176,142" transform="rotate(30 180 150)"/>
+                        <polygon points="180,52 184,142 176,142" transform="rotate(60 180 150)"/>
+                        <polygon points="180,52 184,142 176,142" transform="rotate(90 180 150)"/>
+                        <polygon points="180,52 184,142 176,142" transform="rotate(120 180 150)"/>
+                        <polygon points="180,52 184,142 176,142" transform="rotate(150 180 150)"/>
+                        <polygon points="180,52 184,142 176,142" transform="rotate(180 180 150)"/>
+                        <polygon points="180,52 184,142 176,142" transform="rotate(210 180 150)"/>
+                        <polygon points="180,52 184,142 176,142" transform="rotate(240 180 150)"/>
+                        <polygon points="180,52 184,142 176,142" transform="rotate(270 180 150)"/>
+                        <polygon points="180,52 184,142 176,142" transform="rotate(300 180 150)"/>
+                        <polygon points="180,52 184,142 176,142" transform="rotate(330 180 150)"/>
+                    </g>
+                    <!-- Vòng công đức / trận pháp vàng -->
+                    <g class="halo-mandala" fill="none" stroke="#fef08a">
+                        <circle cx="180" cy="150" r="82" stroke-width="2" stroke-dasharray="14 6 4 6"/>
+                        <circle cx="180" cy="150" r="70" stroke-width="1.3" stroke-opacity="0.85"/>
+                        <circle cx="180" cy="150" r="56" stroke-width="1.5" stroke-dasharray="6 6" stroke="#f59e0b"/>
+                    </g>
+                    <!-- Quầng sáng thánh thiện ngay sau đầu -->
+                    <circle cx="180" cy="108" r="38" fill="url(#headDivineGlow)"/>
+                    <circle cx="180" cy="108" r="28" fill="none" stroke="#fef9c3" stroke-width="1.6" stroke-opacity="0.85"/>
+                </g>
 
-                <!-- Phàm nhân mặc cổ trang ngồi xếp bằng -->
-                <g class="cultivator-body">
-                    <!-- Dải lụa cổ trang bay hai bên -->
-                    <path d="M98 112 Q68 122 60 152 Q74 148 88 134" fill="none" stroke="#7dd3fc" stroke-width="3.2" stroke-linecap="round" opacity="0.8"/>
-                    <path d="M162 112 Q192 122 200 152 Q186 148 172 134" fill="none" stroke="#7dd3fc" stroke-width="3.2" stroke-linecap="round" opacity="0.8"/>
+                <!-- 4. VÁCH ĐÁ TU LUYỆN & BỒ ĐOÀN -->
+                <g class="meditation-rock">
+                    <path d="M52 280 L76 244 Q118 232 180 233 Q242 232 284 244 L308 280 Z"
+                          fill="url(#cliffGrad)" stroke="#475569" stroke-width="1"/>
+                    <!-- Đường gân đá -->
+                    <path d="M96 246 L112 268 M255 245 L242 270 M155 248 L148 274 M210 248 L218 272"
+                          stroke="#0f172a" stroke-width="1.4" opacity="0.65"/>
+                    <!-- Bồ đoàn dệt mây -->
+                    <ellipse cx="180" cy="234" rx="64" ry="11" fill="#6b4423" stroke="#d4af37" stroke-width="1.3"/>
+                    <ellipse cx="180" cy="231" rx="56" ry="7.5" fill="#85582e" opacity="0.9"/>
+                    <!-- Sương mù quấn quanh chân núi -->
+                    <path d="M22 256 Q65 240 112 252 Q150 264 195 253 Q245 242 290 254 Q326 262 356 248 L356 280 L22 280 Z"
+                          fill="#94a3b8" opacity="0.14"/>
+                </g>
 
-                    <!-- Tóc dài buông sau vai -->
-                    <path d="M113 66 Q104 92 108 115 L152 115 Q156 92 147 66 Z" fill="#111827"/>
+                <!-- 5. NHÂN VẬT TU SĨ CỔ TRANG (TỶ LỆ CHÂN THỰC) -->
+                <g class="cultivator-figure">
+                    <g class="cultivator-normal-body">
+                        <!-- Dải lụa tiên bay phía sau -->
+                        <g class="wind-ribbon">
+                            <path d="M144 148 C105 138, 86 168, 72 204 C90 198, 108 178, 134 170"
+                                  fill="none" stroke="url(#silkRibbon)" stroke-width="5.5" stroke-linecap="round"/>
+                            <path d="M216 148 C255 138, 274 168, 288 204 C270 198, 252 178, 226 170"
+                                  fill="none" stroke="url(#silkRibbon)" stroke-width="5.5" stroke-linecap="round"/>
+                        </g>
 
-                    <!-- Thân áo bào cổ trang & tay áo rộng -->
-                    <path d="M107 95 Q85 110 78 148 Q77 166 95 170 L165 170 Q183 166 182 148 Q175 110 153 95 Z"
-                          fill="url(#robeMain)" stroke="#1e3a5f" stroke-width="1.6"/>
+                        <!-- Mái tóc dài xõa sau lưng bay theo gió -->
+                        <g class="wind-hair">
+                            <path d="M161 102 C148 124, 146 156, 152 184 L208 184 C214 156, 212 124, 199 102 Z"
+                                  fill="url(#hairGrad)"/>
+                            <path d="M155 125 C140 144, 134 166, 138 184" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M205 125 C220 144, 226 166, 222 184" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M160 118 C154 140, 155 162, 158 176" fill="none" stroke="#334155" stroke-width="1" opacity="0.7"/>
+                            <path d="M200 118 C206 140, 205 162, 202 176" fill="none" stroke="#334155" stroke-width="1" opacity="0.7"/>
+                        </g>
 
-                    <!-- Chân ngồi xếp bằng (kiết già) phủ vạt áo -->
-                    <path d="M84 156 Q72 174 96 177 L164 177 Q188 174 176 156 Q155 148 130 152 Q105 148 84 156 Z"
-                          fill="url(#robeMain)" stroke="#1e3a5f" stroke-width="1.6"/>
-                    <!-- Nếp gấp đầu gối xếp bằng -->
-                    <path d="M95 162 Q115 154 130 164 Q145 154 165 162" fill="none" stroke="#1e4d7b" stroke-width="1.8" stroke-linecap="round"/>
+                        <!-- Thân áo bào ngoài & Vai áo rộng -->
+                        <path d="M166 132 L145 140 C128 148, 118 172, 114 205 L246 205 C242 172, 232 148, 215 140 L194 132 Z"
+                              fill="url(#robeOuter)" stroke="#1e3a5f" stroke-width="1.3"/>
 
-                    <!-- Cổ áo giao lĩnh (chữ Y) cổ trang -->
-                    <path d="M116 94 L134 126 L126 128 L111 98 Z" fill="url(#robeTrim)"/>
-                    <path d="M144 94 L126 126 L134 128 L149 98 Z" fill="#2c6399"/>
+                        <!-- Áo trong cổ trắng (Trung y) -->
+                        <path d="M170 132 L180 156 L190 132 Z" fill="#ffffff"/>
 
-                    <!-- Đai lưng & ngọc bội -->
-                    <rect x="108" y="132" width="44" height="8" rx="3" fill="#1e3a5f" stroke="#d4af37" stroke-width="1.1"/>
-                    <circle cx="130" cy="136" r="3" fill="#ffd54f"/>
+                        <!-- Cổ áo Giao Lĩnh (vạt trái đè vạt phải chuẩn cổ trang) -->
+                        <path d="M166 132 L186 169 L179 172 L160 136 Z" fill="url(#robeAccent)"/>
+                        <path d="M194 132 L177 162 L182 166 L200 136 Z" fill="#2563eb" opacity="0.9"/>
+                        <!-- Viền chỉ vàng dọc cổ áo -->
+                        <path d="M165 133 L184 168" fill="none" stroke="#f6d365" stroke-width="1.1"/>
+                        <path d="M195 133 L181 158" fill="none" stroke="#f6d365" stroke-width="1.1"/>
 
-                    <!-- Hai tay áo rộng chắp ấn tọa thiền -->
-                    <path d="M96 112 Q88 136 105 147 L124 146 L118 134 Q108 130 110 116" fill="#dcebf7" stroke="#1e3a5f" stroke-width="1.4"/>
-                    <path d="M164 112 Q172 136 155 147 L136 146 L142 134 Q152 130 150 116" fill="#dcebf7" stroke="#1e3a5f" stroke-width="1.4"/>
-                    <!-- Bàn tay kết ấn -->
-                    <ellipse cx="123" cy="143" rx="7" ry="4.5" fill="#f7d7b5" stroke="#c89a70" stroke-width="1"/>
-                    <ellipse cx="137" cy="143" rx="7" ry="4.5" fill="#f7d7b5" stroke="#c89a70" stroke-width="1"/>
+                        <!-- Đai lưng gấm & Ngọc bội -->
+                        <path d="M153 182 Q180 187 207 182 L205 193 Q180 198 155 193 Z"
+                              fill="url(#robeAccent)" stroke="#d4af37" stroke-width="1.2"/>
+                        <rect x="174" y="183" width="12" height="11" rx="2.5" fill="#d4af37" stroke="#78350f" stroke-width="0.8"/>
+                        <!-- Ngọc bội xanh & tua rua đỏ -->
+                        <circle cx="192" cy="201" r="4.5" fill="#10b981" stroke="#a7f3d0" stroke-width="1"/>
+                        <line x1="192" y1="206" x2="192" y2="217" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/>
 
-                    <!-- Luồng linh châu phát sáng trên tay -->
-                    <circle class="qi-orb" cx="130" cy="136" r="13" fill="url(#orbGlow)"/>
+                        <!-- Tư thế ngồi kiết già (chân xếp bằng phủ vạt áo bào chân thực) -->
+                        <path d="M116 204 C100 215, 102 232, 128 234 L232 234 C258 232, 260 215, 244 204 C224 195, 202 197, 180 202 C158 197, 136 195, 116 204 Z"
+                              fill="url(#robeOuter)" stroke="#1e3a5f" stroke-width="1.3"/>
+                        <!-- Đầu gối trái/phải & nếp gấp vải đổ bóng -->
+                        <path d="M118 214 Q146 205 178 218 Q210 205 242 214" fill="none" stroke="#47668a" stroke-width="1.6" stroke-linecap="round"/>
+                        <path d="M134 226 Q180 219 226 226" fill="none" stroke="#334e6f" stroke-width="1.3" stroke-linecap="round"/>
+                        <!-- Vạt tà rủ giữa bồ đoàn -->
+                        <path d="M164 202 L156 235 L204 235 L196 202 Z" fill="url(#robeShade)" opacity="0.65"/>
+                        <path d="M165 204 L160 234 M195 204 L200 234" stroke="#1e3a5f" stroke-width="1" opacity="0.7"/>
 
-                    <!-- Cổ & Khuôn mặt -->
-                    <rect x="125" y="85" width="10" height="12" rx="3" fill="#f0c8a0"/>
-                    <ellipse cx="130" cy="70" rx="16" ry="18" fill="#f7d7b5" stroke="#c89a70" stroke-width="1.2"/>
+                        <!-- Hai tay áo rộng (Quảng tụ) gập về trước bụng -->
+                        <path d="M142 146 C126 164, 124 188, 138 202 C148 208, 162 204, 173 197 L166 184 C155 186, 146 178, 152 158 Z"
+                              fill="url(#robeOuter)" stroke="#1e3a5f" stroke-width="1.2"/>
+                        <path d="M218 146 C234 164, 236 188, 222 202 C212 208, 198 204, 187 197 L194 184 C205 186, 214 178, 208 158 Z"
+                              fill="url(#robeOuter)" stroke="#1e3a5f" stroke-width="1.2"/>
+                        <!-- Viền cổ tay áo -->
+                        <path d="M165 184 L173 197 M195 184 L187 197" stroke="#1e40af" stroke-width="2.4" stroke-linecap="round"/>
 
-                    <!-- Búi tóc cổ trang & trâm cài -->
-                    <path d="M113 67 Q114 50 130 50 Q146 50 147 67 Q141 59 130 59 Q119 59 113 67 Z" fill="#111827"/>
-                    <circle cx="130" cy="46" r="8.5" fill="#111827"/>
-                    <!-- Vương miện nhỏ / buộc tóc -->
-                    <rect x="123" y="48" width="14" height="4" rx="2" fill="#d4af37"/>
-                    <!-- Trâm cài ngang búi tóc -->
-                    <line x1="112" y1="45" x2="148" y2="45" stroke="#f6d365" stroke-width="2.2" stroke-linecap="round"/>
-                    <circle cx="111" cy="45" r="2.2" fill="#38bdf8"/>
+                        <!-- Đôi bàn tay kết ấn thiền định -->
+                        <path d="M168 193 Q174 188 180 191 Q186 188 192 193 Q188 201 180 201 Q172 201 168 193 Z"
+                              fill="url(#skinTone)" stroke="#b5835a" stroke-width="0.9"/>
+                        <!-- Hai ngón cái chạm nhau tạo vòng tròn nhỏ -->
+                        <path d="M175 192 Q180 187 185 192" fill="none" stroke="#b5835a" stroke-width="1"/>
 
-                    <!-- Mắt nhắm thiền định & miệng bình an -->
-                    <path d="M120 70 Q124 73 127 70" fill="none" stroke="#3b2f2f" stroke-width="1.5" stroke-linecap="round"/>
-                    <path d="M133 70 Q136 73 140 70" fill="none" stroke="#3b2f2f" stroke-width="1.5" stroke-linecap="round"/>
-                    <path d="M127 79 Q130 81 133 79" fill="none" stroke="#a66f53" stroke-width="1.3" stroke-linecap="round"/>
+                        <!-- Linh châu lơ lửng trên lòng bàn tay -->
+                        <circle class="qi-orb" cx="180" cy="186" r="10" fill="url(#qiOrbGrad)"/>
+
+                        <!-- Cổ & Yết hầu / Xương quai xanh -->
+                        <path d="M173 121 L173 135 Q180 140 187 135 L187 121 Z" fill="url(#neckShadow)"/>
+
+                        <!-- Tai trái & phải -->
+                        <path d="M165 104 C162 104, 162 114, 166 115" fill="#e6b690" stroke="#b5835a" stroke-width="0.9"/>
+                        <path d="M195 104 C198 104, 198 114, 194 115" fill="#e6b690" stroke="#b5835a" stroke-width="0.9"/>
+
+                        <!-- Khuôn mặt thanh tú tỷ lệ thực -->
+                        <path d="M166 100 C166 88, 194 88, 194 100 C194 112, 191 120, 185 124 C182 126, 178 126, 175 124 C169 120, 166 112, 166 100 Z"
+                              fill="url(#skinTone)" stroke="#b8845d" stroke-width="0.9"/>
+
+                        <!-- Nét mặt chi tiết: Kiếm mi, sống mũi, môi bình an -->
+                        <g class="normal-eyes">
+                            <!-- Lông mày kiếm mi sắc nét -->
+                            <path d="M170 101 Q174 99 178 101" fill="none" stroke="#1e293b" stroke-width="1.3" stroke-linecap="round"/>
+                            <path d="M182 101 Q186 99 190 101" fill="none" stroke="#1e293b" stroke-width="1.3" stroke-linecap="round"/>
+                            <!-- Mắt nhắm sâu thiền định -->
+                            <path d="M170.5 106 Q174 108.5 177.5 106" fill="none" stroke="#1e293b" stroke-width="1.4" stroke-linecap="round"/>
+                            <path d="M182.5 106 Q186 108.5 189.5 106" fill="none" stroke="#1e293b" stroke-width="1.4" stroke-linecap="round"/>
+                        </g>
+                        <!-- Sống mũi & chóp mũi -->
+                        <path d="M180 104 L179.5 112 Q180 113.5 181.5 112.5" fill="none" stroke="#b5835a" stroke-width="0.9" stroke-linecap="round"/>
+                        <!-- Đôi môi trầm tĩnh -->
+                        <path d="M176.5 117.5 Q180 119 183.5 117.5" fill="none" stroke="#a86454" stroke-width="1.2" stroke-linecap="round"/>
+
+                        <!-- Mái tóc cổ trang, tóc mai & Búi tóc cài Ngọc Quan -->
+                        <path d="M164 105 C163 87, 172 82, 180 82 C188 82, 197 87, 196 105 C194 96, 188 91, 180 91 C172 91, 166 96, 164 105 Z"
+                              fill="url(#hairGrad)"/>
+                        <!-- Hai lọn tóc mai rủ sát hai bên má -->
+                        <path d="M165 98 C163 110, 164 122, 167 132" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M195 98 C197 110, 196 122, 193 132" fill="none" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/>
+                        <!-- Búi tóc cao (Đạo kế) -->
+                        <ellipse cx="180" cy="77" rx="8.5" ry="7.5" fill="url(#hairGrad)"/>
+                        <!-- Ngọc quan (mão nhỏ buộc búi tóc) -->
+                        <path d="M172 81 L174 74 L180 76 L186 74 L188 81 Z" fill="#d4af37" stroke="#78350f" stroke-width="0.8"/>
+                        <circle cx="180" cy="79" r="1.8" fill="#38bdf8"/>
+                        <!-- Trâm ngọc cài ngang búi tóc -->
+                        <line x1="162" y1="77" x2="199" y2="75" stroke="#fef08a" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="161" cy="77" r="2.3" fill="#38bdf8" stroke="#e0f2fe" stroke-width="0.7"/>
+                    </g>
+
+                    <!-- 6. LỚP HIỆU ỨNG CHÁY ĐEN THUI (HIỆN KHI NHẬP SAI MẬT KHẨU) -->
+                    <g class="burnt-overlay">
+                        <!-- Tóc xù dựng đứng cháy đen -->
+                        <path d="M164 96 L151 82 L163 83 L156 67 L170 74 L173 57 L182 70 L191 56 L193 73 L206 66 L199 83 L211 84 L196 96 Z"
+                              fill="#0a0a0a" stroke="#262626" stroke-width="1"/>
+                        <!-- Đôi mắt mở to trắng dã nổi bật trên mặt cháy đen -->
+                        <ellipse cx="174" cy="106" rx="3.8" ry="3.2" fill="#ffffff"/>
+                        <ellipse cx="186" cy="106" rx="3.8" ry="3.2" fill="#ffffff"/>
+                        <circle cx="174.5" cy="106" r="1.2" fill="#000000"/>
+                        <circle cx="185.5" cy="106" r="1.2" fill="#000000"/>
+                        <!-- Miệng há ngơ ngác bốc khói -->
+                        <ellipse cx="180" cy="118" rx="3.4" ry="2.2" fill="#1f1f1f" stroke="#525252" stroke-width="0.8"/>
+
+                        <!-- Tàn lửa đỏ cam lấm tấm trên tóc & áo -->
+                        <circle class="ember-spark" cx="166" cy="78" r="2" fill="#f97316"/>
+                        <circle class="ember-spark e2" cx="195" cy="82" r="1.8" fill="#fbbf24"/>
+                        <circle class="ember-spark e3" cx="145" cy="162" r="2" fill="#ef4444"/>
+                        <circle class="ember-spark e2" cx="212" cy="170" r="1.7" fill="#f97316"/>
+
+                        <!-- Làn khói đen xám bốc lên nghi ngút -->
+                        <g fill="#52525b">
+                            <circle class="smoke-puff" cx="180" cy="70" r="11" opacity="0.8"/>
+                            <circle class="smoke-puff p2" cx="166" cy="84" r="9" opacity="0.7"/>
+                            <circle class="smoke-puff p3" cx="196" cy="82" r="10" opacity="0.75"/>
+                            <circle class="smoke-puff p4" cx="150" cy="145" r="8" opacity="0.65"/>
+                            <circle class="smoke-puff p2" cx="212" cy="148" r="8" opacity="0.65"/>
+                        </g>
+                    </g>
+                </g>
+
+                <!-- 7. HỘ THỂ LINH TRÁO (CHẮN THIÊN LÔI Ở TRẠNG THÁI BÌNH THƯỜNG) -->
+                <g class="qi-dome">
+                    <path d="M98 232 A82 96 0 0 1 262 232" fill="url(#qiDomeGrad)" stroke="#7dd3fc" stroke-width="1.3" stroke-dasharray="10 5"/>
                 </g>
             </svg>
+
+            <!-- Canvas vẽ tia sét thiên lôi bổ liên tục từ trên trời xuống -->
+            <canvas id="lightning-canvas" width="720" height="560"></canvas>
+            <div id="sky-flash"></div>
         </div>
 
         <!-- Form nhập mật khẩu 111 -->
         <div class="gate-form">
-            <input type="password" id="gate-pass" inputmode="numeric" autocomplete="off" placeholder="Nhập mật khẩu độ kiếp...">
+            <input type="password" id="gate-pass" inputmode="numeric" autocomplete="off" placeholder="Nhập khẩu quyết độ kiếp...">
             <button id="gate-submit" type="button" onclick="checkGatePassword()">⚡ Phá Trận</button>
         </div>
-        <p id="gate-error"></p>
+        <p id="gate-status-msg"></p>
     </div>
 </div>
 
@@ -866,24 +1208,304 @@
 <!-- JAVASCRIPT ĐIỀU KHIỂN -->
 <script>
     /* =========================================================
-       PHẦN 0: KHÓA TẠM THỜI - CẬP NHẬT TÀI NGUYÊN ĐỘ KIẾP
-       (Đổi thành false khi muốn tắt bảng khóa tạm thời)
+       PHẦN 0: KHÓA TẠM THỜI - LÔI KIẾP / HÀO QUANG / CHÁY ĐEN
+       (Đổi ENABLE_DO_KIEP_GATE = false khi muốn tắt bảng khóa)
        ========================================================= */
     const ENABLE_DO_KIEP_GATE = true;
     const DO_KIEP_PASSWORD = '111';
+
+    let gateMode = 'normal'; // normal | burnt | success | closed
+    let gateAnimId = null;
+    let burntRecoverTimer = null;
+    let lightningBolts = [];
+    let sparkParticles = [];
+    let goldenMotes = [];
+    let nextStormTime = 0;
+
+    /* Tạo đường sét phân nhánh chân thực (midpoint displacement) */
+    function buildLightningPath(x1, y1, x2, y2, displace) {
+        if (displace < 7) {
+            return [{ x1, y1, x2, y2 }];
+        }
+        const midX = (x1 + x2) / 2 + (Math.random() - 0.5) * displace;
+        const midY = (y1 + y2) / 2 + (Math.random() - 0.5) * (displace * 0.25);
+        return [
+            ...buildLightningPath(x1, y1, midX, midY, displace / 1.85),
+            ...buildLightningPath(midX, midY, x2, y2, displace / 1.85)
+        ];
+    }
+
+    function spawnLightningBolt(options) {
+        const startX = options.startX;
+        const startY = options.startY || 36;
+        const endX = options.endX;
+        const endY = options.endY;
+        const mainSegs = buildLightningPath(startX, startY, endX, endY, options.displace || 78);
+
+        const branches = [];
+        const branchCount = options.branchCount || 3;
+        for (let b = 0; b < branchCount; b++) {
+            const pick = mainSegs[Math.floor(Math.random() * Math.max(1, mainSegs.length - 2))];
+            if (!pick) continue;
+            const dir = Math.random() < 0.5 ? -1 : 1;
+            const bx2 = pick.x1 + dir * (35 + Math.random() * 75);
+            const by2 = pick.y1 + (45 + Math.random() * 95);
+            branches.push(buildLightningPath(pick.x1, pick.y1, bx2, by2, 34));
+        }
+
+        lightningBolts.push({
+            mainSegs,
+            branches,
+            alpha: 1,
+            decay: options.decay || 0.045,
+            width: options.width || 3.4,
+            color: options.color || '#7dd3fc',
+            core: '#ffffff'
+        });
+
+        // Tia lửa tung tóe tại điểm sét đánh trúng
+        const sparkCount = options.sparks || 12;
+        for (let i = 0; i < sparkCount; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 1.6 + Math.random() * (options.sparkSpeed || 5.2);
+            sparkParticles.push({
+                x: endX,
+                y: endY,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed - 1.5,
+                life: 1,
+                decay: 0.03 + Math.random() * 0.035,
+                color: options.sparkColor || (Math.random() < 0.5 ? '#e0f2fe' : '#a78bfa'),
+                size: 1.8 + Math.random() * 2.5
+            });
+        }
+    }
+
+    function triggerSkyFlash(intensity) {
+        const flash = document.getElementById('sky-flash');
+        if (!flash) return;
+        flash.style.opacity = String(intensity);
+        setTimeout(() => {
+            flash.style.opacity = '0';
+        }, 90);
+    }
+
+    function spawnAmbientTribulation() {
+        // Bổ đồng thời 1 đến 3 tia sét từ mây đen xuống quanh linh tráo & vách đá
+        const count = 1 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < count; i++) {
+            const zone = Math.random();
+            let startX, endX, endY;
+
+            if (zone < 0.36) {
+                // Đánh xuống bên trái
+                startX = 70 + Math.random() * 190;
+                endX = 55 + Math.random() * 145;
+                endY = 445 + Math.random() * 75;
+            } else if (zone < 0.72) {
+                // Đánh xuống bên phải
+                startX = 460 + Math.random() * 190;
+                endX = 520 + Math.random() * 145;
+                endY = 445 + Math.random() * 75;
+            } else {
+                // Bổ thẳng xuống đỉnh linh tráo hộ thể phía trên đầu tu sĩ
+                startX = 270 + Math.random() * 180;
+                endX = 285 + Math.random() * 150;
+                endY = 265 + Math.random() * 35;
+            }
+
+            spawnLightningBolt({
+                startX,
+                startY: 25 + Math.random() * 35,
+                endX,
+                endY,
+                width: 2.8 + Math.random() * 2.2,
+                displace: 76,
+                branchCount: 2 + Math.floor(Math.random() * 3),
+                decay: 0.048,
+                color: Math.random() < 0.45 ? '#a78bfa' : '#38bdf8',
+                sparks: 10
+            });
+        }
+        triggerSkyFlash(0.24 + Math.random() * 0.22);
+    }
+
+    function spawnDirectHitLightning() {
+        // Thiên lôi cực lớn đánh thẳng vào đỉnh đầu & hai vai (tọa độ canvas 720x560)
+        const targets = [
+            { x: 360, y: 176, w: 7.5 },
+            { x: 332, y: 245, w: 4.8 },
+            { x: 388, y: 245, w: 4.8 }
+        ];
+        targets.forEach(t => {
+            spawnLightningBolt({
+                startX: t.x + (Math.random() - 0.5) * 90,
+                startY: 16,
+                endX: t.x,
+                endY: t.y,
+                width: t.w,
+                displace: 62,
+                branchCount: 4,
+                decay: 0.028,
+                color: '#c084fc',
+                sparks: 22,
+                sparkSpeed: 7.2,
+                sparkColor: '#fb923c'
+            });
+        });
+        triggerSkyFlash(0.95);
+    }
+
+    function runGateCanvasLoop(ts) {
+        if (gateMode === 'closed') return;
+
+        const canvas = document.getElementById('lightning-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Chế độ bình thường: sét bổ lặp lại liên tục
+        if (gateMode === 'normal' && ts >= nextStormTime) {
+            spawnAmbientTribulation();
+            nextStormTime = ts + 420 + Math.random() * 620;
+        }
+
+        // Chế độ mở khóa thành công: hạt hào quang vàng bay lên
+        if (gateMode === 'success') {
+            if (goldenMotes.length < 42 && Math.random() < 0.65) {
+                goldenMotes.push({
+                    x: 160 + Math.random() * 400,
+                    y: 480 + Math.random() * 60,
+                    vx: (Math.random() - 0.5) * 0.9,
+                    vy: -(1.2 + Math.random() * 2.4),
+                    size: 2 + Math.random() * 3.8,
+                    life: 1,
+                    decay: 0.008 + Math.random() * 0.012
+                });
+            }
+            for (let i = goldenMotes.length - 1; i >= 0; i--) {
+                const m = goldenMotes[i];
+                m.x += m.vx;
+                m.y += m.vy;
+                m.life -= m.decay;
+                if (m.life <= 0) {
+                    goldenMotes.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = m.life;
+                ctx.shadowBlur = 14;
+                ctx.shadowColor = '#facc15';
+                ctx.fillStyle = '#fef9c3';
+                ctx.beginPath();
+                ctx.arc(m.x, m.y, m.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Vẽ các tia sét đang tồn tại
+        for (let i = lightningBolts.length - 1; i >= 0; i--) {
+            const bolt = lightningBolts[i];
+            bolt.alpha -= bolt.decay;
+            if (bolt.alpha <= 0) {
+                lightningBolts.splice(i, 1);
+                continue;
+            }
+
+            const flicker = bolt.alpha * (0.78 + Math.random() * 0.22);
+
+            ctx.save();
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Quầng sáng ngoài của tia sét
+            ctx.globalAlpha = flicker;
+            ctx.shadowBlur = 22;
+            ctx.shadowColor = bolt.color;
+            ctx.strokeStyle = bolt.color;
+            ctx.lineWidth = bolt.width * 2.4;
+            ctx.beginPath();
+            bolt.mainSegs.forEach(s => { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); });
+            ctx.stroke();
+
+            // Lõi trắng chói
+            ctx.shadowBlur = 8;
+            ctx.strokeStyle = bolt.core;
+            ctx.lineWidth = bolt.width;
+            ctx.beginPath();
+            bolt.mainSegs.forEach(s => { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); });
+            ctx.stroke();
+
+            // Các nhánh sét phụ
+            ctx.strokeStyle = bolt.color;
+            ctx.lineWidth = Math.max(1.2, bolt.width * 0.55);
+            ctx.beginPath();
+            bolt.branches.forEach(branch => {
+                branch.forEach(s => { ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); });
+            });
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Vẽ tia lửa điện tung tóe
+        for (let i = sparkParticles.length - 1; i >= 0; i--) {
+            const p = sparkParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.16;
+            p.life -= p.decay;
+            if (p.life <= 0) {
+                sparkParticles.splice(i, 1);
+                continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = p.life;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = p.color;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        gateAnimId = requestAnimationFrame(runGateCanvasLoop);
+    }
+
+    function clearBurntState() {
+        const gate = document.getElementById('cultivation-gate');
+        if (burntRecoverTimer) {
+            clearTimeout(burntRecoverTimer);
+            burntRecoverTimer = null;
+        }
+        if (gate && gateMode === 'burnt') {
+            gate.classList.remove('state-burnt');
+            gateMode = 'normal';
+            nextStormTime = performance.now() + 300;
+        }
+    }
 
     function initDoKiepGate() {
         const gate = document.getElementById('cultivation-gate');
         const passInput = document.getElementById('gate-pass');
 
         if (!ENABLE_DO_KIEP_GATE) {
+            gateMode = 'closed';
             if (gate) gate.style.display = 'none';
             document.body.classList.remove('gate-locked');
             return;
         }
 
+        gateMode = 'normal';
+        nextStormTime = performance.now() + 200;
+        gateAnimId = requestAnimationFrame(runGateCanvasLoop);
+
         if (passInput) {
             passInput.focus();
+            passInput.addEventListener('input', function () {
+                if (gateMode === 'burnt') clearBurntState();
+            });
             passInput.addEventListener('keydown', function (e) {
                 if (e.key === 'Enter') {
                     e.preventDefault();
@@ -894,27 +1516,59 @@
     }
 
     function checkGatePassword() {
+        if (gateMode === 'success' || gateMode === 'closed') return;
+
         const gate = document.getElementById('cultivation-gate');
         const card = document.getElementById('gate-card');
         const passInput = document.getElementById('gate-pass');
-        const errEl = document.getElementById('gate-error');
+        const submitBtn = document.getElementById('gate-submit');
+        const msgEl = document.getElementById('gate-status-msg');
 
         if (!passInput) return;
 
         if (passInput.value.trim() === DO_KIEP_PASSWORD) {
-            errEl.textContent = '';
-            gate.classList.add('unlocked');
-            document.body.classList.remove('gate-locked');
+            // MỞ KHÓA THÀNH CÔNG -> TẠO HÀO QUANG VÀNG SAU LƯNG
+            clearBurntState();
+            gateMode = 'success';
+            lightningBolts = [];
+            sparkParticles = [];
+            gate.classList.add('state-success');
+            passInput.disabled = true;
+            if (submitBtn) submitBtn.disabled = true;
+
+            msgEl.className = 'success-msg';
+            msgEl.textContent = '✨ Độ kiếp thành công! Hào quang hộ thể — Đang mở Tu Tiên Tầng 3...';
+
             setTimeout(() => {
-                gate.style.display = 'none';
-            }, 460);
+                gate.classList.add('unlocked');
+                document.body.classList.remove('gate-locked');
+                setTimeout(() => {
+                    gateMode = 'closed';
+                    if (gateAnimId) cancelAnimationFrame(gateAnimId);
+                    gate.style.display = 'none';
+                }, 620);
+            }, 1800);
         } else {
-            errEl.textContent = '❌ Sai khẩu quyết! Không thể phá trận vào Tu Tiên Tầng 3.';
+            // NHẬP SAI -> SÉT ĐÁNH THẲNG CHÁY ĐEN THUI
+            if (burntRecoverTimer) clearTimeout(burntRecoverTimer);
+            gateMode = 'burnt';
+            gate.classList.add('state-burnt');
+            spawnDirectHitLightning();
+
+            msgEl.className = '';
+            msgEl.textContent = '⚡ Sai khẩu quyết! Thiên lôi giáng thẳng — cháy đen thui!';
+
             card.classList.remove('gate-shake');
-            void card.offsetWidth; // reset animation
+            void card.offsetWidth;
             card.classList.add('gate-shake');
+
             passInput.value = '';
             passInput.focus();
+
+            // Tự hồi phục lại sau 3.2 giây để tiếp tục độ kiếp
+            burntRecoverTimer = setTimeout(() => {
+                clearBurntState();
+            }, 3200);
         }
     }
 
@@ -1193,7 +1847,6 @@
                 status.textContent = '✅ Giọng tự nhiên sẵn sàng';
             }
         } else {
-            // Dự phòng nếu người dùng mở bằng Chrome/Safari không có giọng Edge
             hasNaturalEdgeVoices = false;
             const viVoices = cachedVoices.filter(v => v.lang && v.lang.toLowerCase().includes('vi'));
 
